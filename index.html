@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0f0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Car Rental Tracker</title>
+<style>
+  :root{
+    --bg:#0c0f0d; --card:#151b17; --card2:#1b231e; --line:#243029;
+    --text:#ecf2ed; --mut:#8fa298; --grn:#3ddc97; --grn-fill:#12291e;
+    --grn-line:#2b5a44; --amber:#e8c268; --red:#ff7a6e;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;}
+  body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));}
+  .app{max-width:480px; margin:0 auto;}
+  button{font:inherit; color:inherit; background:none; border:none; padding:0; cursor:pointer; touch-action:manipulation;}
+
+  .eyebrow{font-size:11px; font-weight:700; letter-spacing:.16em; color:var(--mut); text-transform:uppercase; margin:2px 2px 8px;}
+  .hrow{display:flex; align-items:center; gap:6px;}
+  .navb{width:42px; height:42px; border-radius:12px; background:var(--card); border:1px solid var(--line);
+    font-size:22px; line-height:1; color:var(--text); display:flex; align-items:center; justify-content:center;}
+  .mtitle{font-size:21px; font-weight:800; letter-spacing:-.02em; padding:0 4px; min-width:132px; text-align:center;}
+  .spacer{flex:1;}
+  .iconb{width:42px; height:42px; border-radius:12px; background:var(--card); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; color:var(--mut);}
+  .iconb.on{background:var(--grn-fill); border-color:var(--grn-line); color:var(--grn);}
+  .iconb svg{width:19px; height:19px;}
+
+  .stats{margin:12px 0; padding:14px 16px; background:var(--card); border:1px solid var(--line); border-radius:16px;
+    display:flex; align-items:flex-end; justify-content:space-between; gap:10px;}
+  .big{font-size:34px; font-weight:800; letter-spacing:-.02em; color:var(--grn); font-variant-numeric:tabular-nums; line-height:1.05;}
+  .sub{font-size:12.5px; color:var(--mut); margin-top:4px;}
+  .ycol{text-align:right;}
+  .ysum{font-size:12.5px; color:var(--mut); font-variant-numeric:tabular-nums; display:block;}
+  .todaypill{margin-top:8px; font-size:12.5px; font-weight:700; color:var(--amber);
+    border:1px solid rgba(232,194,104,.4); border-radius:999px; padding:5px 12px;}
+  .todaypill[hidden]{display:none;}
+
+  .wk{display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin:4px 0 6px;}
+  .wk div{text-align:center; font-size:10.5px; font-weight:700; letter-spacing:.08em; color:var(--mut); text-transform:uppercase;}
+  .cal{display:grid; grid-template-columns:repeat(7,1fr); gap:5px;}
+  .cell{position:relative; aspect-ratio:1/1.06; border-radius:12px; background:var(--card); border:1px solid var(--line);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    -webkit-touch-callout:none; user-select:none; transition:transform .08s ease;}
+  .cell:active{transform:scale(.94);}
+  .cell.blank{background:none; border-color:transparent; pointer-events:none;}
+  .dnum{font-size:13px; font-weight:600; color:var(--text); font-variant-numeric:tabular-nums;}
+  .amt{font-size:10.5px; font-weight:700; color:var(--grn); font-variant-numeric:tabular-nums; max-width:94%; overflow:hidden;}
+  .cell.rent{background:var(--grn-fill); border-color:var(--grn-line);}
+  .cell.today{border-color:var(--amber); border-width:1.5px;}
+  .cell.today .dnum{color:var(--amber); font-weight:800;}
+
+  .hint{margin-top:14px; text-align:center; font-size:13px; color:var(--mut); line-height:1.5;}
+  .banner{margin:10px 0 0; padding:10px 12px; border-radius:12px; font-size:12.5px; line-height:1.45;
+    background:rgba(232,194,104,.1); border:1px solid rgba(232,194,104,.35); color:var(--amber);}
+  [hidden]{display:none !important;}
+
+  .ovl{position:fixed; inset:0; background:rgba(0,0,0,.55); opacity:0; pointer-events:none; transition:opacity .2s ease; z-index:10;}
+  .ovl.open{opacity:1; pointer-events:auto;}
+  .sheet{position:fixed; left:0; right:0; bottom:0; max-width:480px; margin:0 auto;
+    background:var(--card2); border:1px solid var(--line); border-bottom:none; border-radius:20px 20px 0 0;
+    padding:10px 18px calc(18px + env(safe-area-inset-bottom));
+    transform:translateY(105%); transition:transform .24s cubic-bezier(.3,.9,.3,1);}
+  .ovl.open .sheet{transform:none;}
+  @media (prefers-reduced-motion:reduce){ .ovl,.sheet{transition:none;} }
+  .grab{width:38px; height:4px; border-radius:2px; background:var(--line); margin:2px auto 12px;}
+  .sh3{font-size:18px; font-weight:800; letter-spacing:-.01em; margin:0 0 2px;}
+  .sstat{font-size:13px; color:var(--mut); margin-bottom:14px;}
+  .sstat b{color:var(--grn); font-weight:700;}
+
+  .btn{display:flex; align-items:center; justify-content:center; width:100%; min-height:52px;
+    border-radius:14px; font-size:16px; font-weight:700; margin-bottom:10px;}
+  .btn.primary{background:var(--grn); color:#07130d;}
+  .btn.danger{background:none; border:1px solid rgba(255,122,110,.45); color:var(--red);}
+  .btn.plain{background:var(--card); border:1px solid var(--line); color:var(--text); font-weight:600;}
+
+  .row{display:flex; gap:8px; margin-bottom:10px;}
+  .inwrap{flex:1; display:flex; align-items:center; gap:6px; background:var(--bg); border:1px solid var(--line);
+    border-radius:14px; padding:0 14px;}
+  .inwrap span{color:var(--mut); font-weight:700;}
+  .inwrap input{flex:1; min-width:0; background:none; border:none; outline:none; color:var(--text);
+    font-size:17px; font-weight:600; padding:14px 0; font-variant-numeric:tabular-nums;}
+  .inwrap.bad{border-color:var(--red);}
+  .row .btn{width:auto; padding:0 20px; margin:0;}
+
+  .chip{display:inline-flex; align-items:center; gap:8px; font-size:13.5px; color:var(--mut);
+    padding:9px 14px; border:1px solid var(--line); border-radius:999px; margin-bottom:14px;}
+  .chip input{display:none;}
+  .chip .dot{width:16px; height:16px; border-radius:50%; border:1.5px solid var(--mut); flex:none;}
+  .chip.on{color:var(--grn); border-color:var(--grn-line); background:var(--grn-fill);}
+  .chip.on .dot{border-color:var(--grn); background:var(--grn);}
+
+  .set label.f{display:block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--mut); margin:14px 2px 6px;}
+  .seg{display:flex; gap:6px;}
+  .seg button{flex:1; min-height:44px; border-radius:12px; background:var(--bg); border:1px solid var(--line);
+    font-size:14.5px; font-weight:600; color:var(--mut);}
+  .seg button.on{background:var(--grn-fill); border-color:var(--grn-line); color:var(--grn);}
+  .divider{height:1px; background:var(--line); margin:18px 0 4px;}
+  .help{font-size:12.5px; color:var(--mut); line-height:1.55; margin-top:6px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="eyebrow">Car rental tracker</div>
+  <div class="hrow">
+    <button class="navb" id="prevB" aria-label="Previous month">&#8249;</button>
+    <div class="mtitle" id="mLabel"></div>
+    <button class="navb" id="nextB" aria-label="Next month">&#8250;</button>
+    <div class="spacer"></div>
+    <button class="iconb" id="quickB" aria-label="1-tap mode" title="1-tap mode">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+    </button>
+    <button class="iconb" id="gearB" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
+    </button>
+  </div>
+
+  <div class="banner" id="banner" hidden>Preview only &mdash; entries won't be saved in this view.</div>
+
+  <section class="stats">
+    <div>
+      <div class="big" id="mSum">$0</div>
+      <div class="sub" id="mSub">No days rented</div>
+    </div>
+    <div class="ycol">
+      <span class="ysum" id="ySum"></span>
+      <button class="todaypill" id="todayBtn" hidden>Today</button>
+    </div>
+  </section>
+
+  <div class="wk" id="wkRow"></div>
+  <div class="cal" id="grid"></div>
+  <div class="hint" id="hint" hidden>Tap a day to mark it rented.<br>Long-press a day for a custom amount.</div>
+</div>
+
+<!-- Day sheet -->
+<div class="ovl" id="dayOvl">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3 class="sh3" id="sheetDate"></h3>
+    <div class="sstat" id="sheetStatus"></div>
+    <button class="btn primary" id="quickRentB"></button>
+    <div class="row">
+      <div class="inwrap" id="amtWrap"><span id="amtCur">$</span><input id="amtIn" type="text" inputmode="decimal" placeholder="Custom amount" autocomplete="off"></div>
+      <button class="btn primary" id="saveAmtB">Save</button>
+    </div>
+    <label class="chip" id="defChipWrap"><input type="checkbox" id="defChip"><span class="dot"></span><span>Set as my default rate</span></label>
+    <button class="btn danger" id="clearB">Mark not rented</button>
+  </div>
+</div>
+
+<!-- Settings sheet -->
+<div class="ovl" id="setOvl">
+  <div class="sheet set">
+    <div class="grab"></div>
+    <h3 class="sh3">Settings</h3>
+    <label class="f" for="rateIn">Default daily rate</label>
+    <div class="inwrap"><span id="rateCur">$</span><input id="rateIn" type="text" inputmode="decimal" autocomplete="off"></div>
+    <label class="f" for="curIn">Currency symbol</label>
+    <div class="inwrap"><input id="curIn" type="text" maxlength="3" autocomplete="off"></div>
+    <label class="f">Week starts on</label>
+    <div class="seg"><button id="ws0">Sunday</button><button id="ws1">Monday</button></div>
+    <div class="divider"></div>
+    <label class="f">Your data</label>
+    <button class="btn plain" id="csvB">Export spreadsheet (CSV)</button>
+    <button class="btn plain" id="bakB">Download backup</button>
+    <button class="btn plain" id="impB">Restore from backup</button>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+    <button class="btn danger" id="wipeB">Erase all data</button>
+    <p class="help">Tap a day, then one button, to mark it rented or not rented. The lightning button turns on 1-tap mode: tapping a day instantly marks it rented at your default rate (tap again to clear). Long-press any day to enter a custom amount. Your entries save automatically &mdash; export a backup now and then just in case.</p>
+  </div>
+</div>
+
+<script>
+var LS_KEY = 'carRentalTracker.v1';
+var mem = null;
+var mode = 'none'; /* artifact | local | none */
+(function(){
+  if (window.storage && typeof window.storage.get === 'function'){ mode = 'artifact'; return; }
+  try { localStorage.setItem('__t','1'); localStorage.removeItem('__t'); mode = 'local'; }
+  catch(e){ mode = 'none'; }
+})();
+async function loadState(){
+  if (mode === 'artifact'){
+    try {
+      var r = await window.storage.get(LS_KEY, false);
+      if (r && r.value) return JSON.parse(r.value);
+    } catch(e){}
+    return null;
+  }
+  if (mode === 'local'){
+    try { var raw = localStorage.getItem(LS_KEY); if (raw) return JSON.parse(raw); } catch(e){}
+    return null;
+  }
+  return mem;
+}
+var saveT = null;
+function persist(){
+  if (mode === 'artifact'){
+    clearTimeout(saveT);
+    saveT = setTimeout(function(){
+      try { window.storage.set(LS_KEY, JSON.stringify(state), false).catch(function(){}); } catch(e){}
+    }, 350);
+  } else if (mode === 'local'){
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){}
+  } else {
+    mem = state;
+  }
+}
+
+var defaults = { rate:75, rateSet:false, cur:'$', weekStart:0, quick:false, days:{} };
+var state = { rate:75, rateSet:false, cur:'$', weekStart:0, quick:false, days:{} };
+
+var now = new Date();
+var view = { y: now.getFullYear(), m: now.getMonth() };
+var curKey = null;
+
+function $(id){ return document.getElementById(id); }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function keyOf(y,m,d){ return y + '-' + pad(m+1) + '-' + pad(d); }
+function round2(n){ return Math.round(n * 100) / 100; }
+function money(n){
+  var opts = Number.isInteger(n) ? {maximumFractionDigits:0} : {minimumFractionDigits:2, maximumFractionDigits:2};
+  return state.cur + n.toLocaleString(undefined, opts);
+}
+function fmtLong(k){
+  var p = k.split('-');
+  var d = new Date(+p[0], +p[1]-1, +p[2]);
+  return d.toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric', year:'numeric'});
+}
+function vib(ms){ if (navigator.vibrate) navigator.vibrate(ms); }
+
+var WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function render(){
+  $('mLabel').textContent = new Date(view.y, view.m, 1)
+    .toLocaleDateString(undefined, {month:'long', year:'numeric'});
+
+  var wk = $('wkRow'); wk.innerHTML = '';
+  for (var i = 0; i < 7; i++){
+    var dv = document.createElement('div');
+    dv.textContent = WD[(i + state.weekStart) % 7].slice(0,2);
+    wk.appendChild(dv);
+  }
+
+  var grid = $('grid'); grid.innerHTML = '';
+  var first = new Date(view.y, view.m, 1);
+  var dim = new Date(view.y, view.m + 1, 0).getDate();
+  var lead = (first.getDay() - state.weekStart + 7) % 7;
+  var todayKey = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
+
+  for (var b = 0; b < lead; b++){
+    var bl = document.createElement('div');
+    bl.className = 'cell blank';
+    grid.appendChild(bl);
+  }
+  for (var d = 1; d <= dim; d++){
+    var kk = keyOf(view.y, view.m, d);
+    var rec = state.days[kk];
+    var c = document.createElement('button');
+    c.className = 'cell' + (rec ? ' rent' : '') + (kk === todayKey ? ' today' : '');
+    c.setAttribute('data-d', kk);
+    var num = document.createElement('span');
+    num.className = 'dnum'; num.textContent = d;
+    c.appendChild(num);
+    if (rec){
+      var a = document.createElement('span');
+      a.className = 'amt'; a.textContent = money(rec.a);
+      c.appendChild(a);
+    }
+    grid.appendChild(c);
+  }
+
+  var mPrefix = view.y + '-' + pad(view.m + 1);
+  var yPrefix = view.y + '-';
+  var mc = 0, ms = 0, ys = 0, total = 0;
+  for (var key in state.days){
+    total++;
+    var amt = state.days[key].a || 0;
+    if (key.indexOf(mPrefix) === 0){ mc++; ms += amt; }
+    if (key.indexOf(yPrefix) === 0){ ys += amt; }
+  }
+  $('mSum').textContent = money(round2(ms));
+  $('mSub').textContent = mc
+    ? mc + (mc === 1 ? ' day rented' : ' days rented') + ' \u00b7 avg ' + money(round2(ms / mc)) + '/day'
+    : 'No days rented';
+  $('ySum').textContent = view.y + ' total \u00b7 ' + money(round2(ys));
+  $('todayBtn').hidden = (view.y === now.getFullYear() && view.m === now.getMonth());
+  $('hint').hidden = total > 0;
+  $('quickB').classList.toggle('on', !!state.quick);
+}
+
+/* --- day interactions: tap vs long-press --- */
+var lpTimer = null, lpFired = false, moved = false, sx = 0, sy = 0;
+var grid = $('grid');
+grid.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+grid.addEventListener('pointerdown', function(e){
+  var c = e.target.closest('.cell[data-d]');
+  if (!c) return;
+  lpFired = false; moved = false; sx = e.clientX; sy = e.clientY;
+  var kk = c.getAttribute('data-d');
+  lpTimer = setTimeout(function(){ lpFired = true; vib(15); openDay(kk); }, 430);
+});
+grid.addEventListener('pointermove', function(e){
+  if (!lpTimer) return;
+  if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10){
+    clearTimeout(lpTimer); lpTimer = null; moved = true;
+  }
+});
+grid.addEventListener('pointercancel', function(){
+  if (lpTimer){ clearTimeout(lpTimer); lpTimer = null; }
+  moved = true;
+});
+grid.addEventListener('pointerup', function(e){
+  if (lpTimer){ clearTimeout(lpTimer); lpTimer = null; }
+  if (lpFired || moved) return;
+  var c = e.target.closest('.cell[data-d]');
+  if (!c) return;
+  var kk = c.getAttribute('data-d');
+  if (state.quick){
+    if (state.days[kk]) delete state.days[kk];
+    else state.days[kk] = { a: state.rate };
+    vib(10); persist(); render();
+  } else {
+    openDay(kk);
+  }
+});
+
+/* --- day sheet --- */
+function openDay(k){
+  curKey = k;
+  var rec = state.days[k];
+  $('sheetDate').textContent = fmtLong(k);
+  $('amtCur').textContent = state.cur;
+  if (rec){
+    $('sheetStatus').innerHTML = 'Currently rented for <b>' + money(rec.a) + '</b>';
+    $('quickRentB').hidden = true;
+    $('amtIn').value = rec.a;
+    $('saveAmtB').textContent = 'Update';
+    $('clearB').hidden = false;
+  } else {
+    $('sheetStatus').textContent = 'Currently not rented';
+    $('quickRentB').hidden = false;
+    $('quickRentB').textContent = 'Mark rented \u00b7 ' + money(state.rate);
+    $('amtIn').value = '';
+    $('amtIn').placeholder = 'Custom amount';
+    $('saveAmtB').textContent = 'Save';
+    $('clearB').hidden = true;
+  }
+  setChip(!state.rateSet);
+  $('amtWrap').classList.remove('bad');
+  openOvl('dayOvl');
+}
+function setChip(on){
+  $('defChip').checked = on;
+  $('defChipWrap').classList.toggle('on', on);
+}
+$('defChipWrap').addEventListener('click', function(e){
+  e.preventDefault();
+  setChip(!$('defChip').checked);
+});
+$('quickRentB').addEventListener('click', function(){
+  state.days[curKey] = { a: state.rate };
+  persist(); closeOvls(); render();
+});
+$('saveAmtB').addEventListener('click', function(){
+  var v = parseFloat(String($('amtIn').value).replace(',', '.'));
+  if (!isFinite(v) || v < 0){ $('amtWrap').classList.add('bad'); return; }
+  v = round2(v);
+  state.days[curKey] = { a: v };
+  if ($('defChip').checked){ state.rate = v; state.rateSet = true; }
+  persist(); closeOvls(); render();
+});
+$('clearB').addEventListener('click', function(){
+  delete state.days[curKey];
+  persist(); closeOvls(); render();
+});
+
+/* --- overlays --- */
+function openOvl(id){ $(id).classList.add('open'); }
+function closeOvls(){
+  $('dayOvl').classList.remove('open');
+  $('setOvl').classList.remove('open');
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  resetWipe();
+}
+$('dayOvl').addEventListener('click', function(e){ if (e.target === this) closeOvls(); });
+$('setOvl').addEventListener('click', function(e){ if (e.target === this) closeOvls(); });
+
+/* --- header --- */
+$('prevB').addEventListener('click', function(){
+  view.m--; if (view.m < 0){ view.m = 11; view.y--; } render();
+});
+$('nextB').addEventListener('click', function(){
+  view.m++; if (view.m > 11){ view.m = 0; view.y++; } render();
+});
+$('todayBtn').addEventListener('click', function(){
+  now = new Date();
+  view = { y: now.getFullYear(), m: now.getMonth() };
+  render();
+});
+$('quickB').addEventListener('click', function(){
+  state.quick = !state.quick;
+  persist(); render();
+});
+$('gearB').addEventListener('click', function(){
+  $('rateIn').value = state.rate;
+  $('curIn').value = state.cur;
+  $('rateCur').textContent = state.cur;
+  segRender();
+  openOvl('setOvl');
+});
+
+/* --- settings --- */
+$('rateIn').addEventListener('change', function(){
+  var v = parseFloat(String(this.value).replace(',', '.'));
+  if (isFinite(v) && v >= 0){ state.rate = round2(v); state.rateSet = true; persist(); render(); }
+  this.value = state.rate;
+});
+$('curIn').addEventListener('change', function(){
+  var v = this.value.trim();
+  if (v){ state.cur = v; persist(); render(); }
+  this.value = state.cur;
+  $('rateCur').textContent = state.cur;
+});
+function segRender(){
+  $('ws0').classList.toggle('on', state.weekStart === 0);
+  $('ws1').classList.toggle('on', state.weekStart === 1);
+}
+$('ws0').addEventListener('click', function(){ state.weekStart = 0; persist(); segRender(); render(); });
+$('ws1').addEventListener('click', function(){ state.weekStart = 1; persist(); segRender(); render(); });
+
+function download(name, text, type){
+  var blob = new Blob([text], { type: type });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+}
+function exportFile(name, text, type){
+  try {
+    var file = new File([text], name, { type: type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })){
+      navigator.share({ files: [file] }).catch(function(err){
+        if (err && err.name !== 'AbortError') download(name, text, type);
+      });
+      return;
+    }
+  } catch(e){}
+  download(name, text, type);
+}
+$('csvB').addEventListener('click', function(){
+  var keys = Object.keys(state.days).sort();
+  var rows = ['Date,Amount'];
+  for (var i = 0; i < keys.length; i++){
+    rows.push(keys[i] + ',' + state.days[keys[i]].a);
+  }
+  exportFile('car-rentals.csv', rows.join('\n'), 'text/csv');
+});
+$('bakB').addEventListener('click', function(){
+  exportFile('car-rentals-backup.json', JSON.stringify(state, null, 2), 'application/json');
+});
+$('impB').addEventListener('click', function(){ $('impFile').click(); });
+$('impFile').addEventListener('change', function(){
+  var f = this.files && this.files[0];
+  this.value = '';
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try {
+      var p = JSON.parse(r.result);
+      if (!p || typeof p.days !== 'object') throw new Error('bad');
+      state = {};
+      for (var k in defaults) state[k] = (k in p) ? p[k] : defaults[k];
+      state.days = p.days || {};
+      persist(); closeOvls(); render();
+    } catch(e){ alert('That file doesn\u2019t look like a rental tracker backup.'); }
+  };
+  r.readAsText(f);
+});
+
+var wipeArmed = false, wipeT = null;
+function resetWipe(){
+  wipeArmed = false;
+  if (wipeT){ clearTimeout(wipeT); wipeT = null; }
+  $('wipeB').textContent = 'Erase all data';
+}
+$('wipeB').addEventListener('click', function(){
+  if (!wipeArmed){
+    wipeArmed = true;
+    this.textContent = 'Tap again to erase everything';
+    wipeT = setTimeout(resetWipe, 3500);
+    return;
+  }
+  state = {};
+  for (var k in defaults) state[k] = defaults[k];
+  state.days = {};
+  persist(); closeOvls(); render();
+});
+
+(function init(){
+  loadState().then(function(loaded){
+    if (loaded){
+      for (var k in defaults) state[k] = (k in loaded) ? loaded[k] : defaults[k];
+      state.days = (loaded.days && typeof loaded.days === 'object') ? loaded.days : {};
+    }
+    if (mode === 'none') $('banner').hidden = false;
+    render();
+  });
+})();
+</script>
+</body>
+</html>
